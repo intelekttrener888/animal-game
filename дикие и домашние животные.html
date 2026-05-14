@@ -1,0 +1,677 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Дикие и домашние животные | Интерактивное задание для 2 класса</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            user-select: none; /* улучшает перетаскивание на десктопе, текст не выделяется случайно */
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            background: linear-gradient(145deg, #fef9e4 0%, #fff2df 100%);
+            font-family: 'Comic Neue', 'Comic Neue', 'Comic Sans MS', 'Chalkboard SE', 'Segoe UI Emoji', cursive, sans-serif;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+        }
+
+        /* фон с милыми лапками и облачками */
+        body::before {
+            content: "🐾🐾🐾";
+            font-size: 80px;
+            color: rgba(255, 215, 150, 0.2);
+            position: absolute;
+            bottom: 10px;
+            left: 10px;
+            white-space: pre;
+            pointer-events: none;
+            transform: rotate(-10deg);
+        }
+
+        body::after {
+            content: "☁️ ☁️ ☁️";
+            font-size: 90px;
+            color: rgba(255, 240, 200, 0.4);
+            position: absolute;
+            top: 20px;
+            right: 10px;
+            pointer-events: none;
+            white-space: pre;
+        }
+
+        .game-container {
+            max-width: 1300px;
+            width: 100%;
+            background-color: rgba(255, 248, 235, 0.85);
+            border-radius: 80px 80px 70px 70px;
+            box-shadow: 0 20px 35px rgba(0, 0, 0, 0.1), 0 5px 12px rgba(0, 0, 0, 0.05);
+            backdrop-filter: blur(2px);
+            padding: 25px 20px 30px;
+            transition: all 0.2s;
+            border: 2px solid #ffe2b5;
+        }
+
+        h1 {
+            text-align: center;
+            font-size: 2.5rem;
+            margin: 0 0 8px 0;
+            color: #ca6f3e;
+            text-shadow: 4px 4px 0 #ffe2b5;
+            letter-spacing: -0.5px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        h1 span {
+            font-size: 2.8rem;
+        }
+
+        .sub {
+            text-align: center;
+            font-size: 1.2rem;
+            background: #ffefcf;
+            display: inline-block;
+            width: auto;
+            margin: 0 auto 25px;
+            padding: 8px 20px;
+            border-radius: 50px;
+            color: #b45f2b;
+            box-shadow: inset 0 1px 2px #fff8, 0 3px 6px #e7c9a3;
+            font-weight: bold;
+        }
+
+        /* два столбика */
+        .columns {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 25px;
+            margin-bottom: 35px;
+            justify-content: center;
+        }
+
+        .column {
+            flex: 1;
+            min-width: 260px;
+            background: #fffbf0;
+            border-radius: 60px 60px 50px 50px;
+            box-shadow: 0 12px 18px rgba(0, 0, 0, 0.08);
+            overflow: hidden;
+            transition: transform 0.1s ease;
+            border: 1px solid #ffd9a5;
+        }
+
+        .column-header {
+            background: #fbdec2;
+            padding: 18px 12px;
+            text-align: center;
+            font-size: 1.9rem;
+            font-weight: bold;
+            color: #7b3f1a;
+            border-bottom: 4px dashed #ffc485;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+        }
+
+        .column-header span:first-child {
+            font-size: 2.2rem;
+        }
+
+        .dropzone {
+            background: #fff6e8;
+            min-height: 320px;
+            padding: 15px 12px;
+            transition: background 0.2s;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            align-items: stretch;
+        }
+
+        /* Стиль "пустых строчек" – псевдоэлемент отображается, когда внутри нет слов */
+        .dropzone:empty::before {
+            content: "✨ Перетащи сюда ✨";
+            font-size: 1rem;
+            color: #e7bb8a;
+            text-align: center;
+            display: block;
+            padding: 25px 10px;
+            background: #fff0e0;
+            border-radius: 28px;
+            border: 2px dashed #ffcea2;
+            font-style: italic;
+            font-weight: normal;
+        }
+
+        /* контейнер слов внизу */
+        .words-pool {
+            background: #ffefdb;
+            border-radius: 55px;
+            padding: 20px 20px;
+            margin-top: 10px;
+            box-shadow: inset 0 1px 4px #fff6e8, 0 7px 14px rgba(0, 0, 0, 0.05);
+        }
+
+        .pool-title {
+            font-size: 1.6rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            background: #fff1e2;
+            width: fit-content;
+            padding: 6px 25px;
+            border-radius: 40px;
+            margin: 0 auto 20px auto;
+            color: #b65824;
+            font-weight: bold;
+        }
+
+        .words-container {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 14px;
+            min-height: 140px;
+            background: rgba(255, 245, 225, 0.7);
+            padding: 20px;
+            border-radius: 50px;
+            transition: background 0.1s;
+        }
+
+        /* карточка слова */
+        .word {
+            background: #ffe3b9;
+            padding: 12px 20px;
+            border-radius: 60px;
+            font-size: 1.4rem;
+            font-weight: bold;
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+            box-shadow: 0 6px 0 #c28a5b;
+            cursor: grab;
+            transition: 0.05s linear;
+            border: 1px solid #ffcd91;
+            color: #562d0f;
+            backdrop-filter: blur(2px);
+        }
+
+        .word:active {
+            cursor: grabbing;
+        }
+
+        .word[draggable="true"]:active {
+            cursor: grabbing;
+        }
+
+        /* подсветка ошибки при проверке */
+        .word.error {
+            background: #ffb4a2;
+            box-shadow: 0 0 0 3px #ff6f61, 0 6px 0 #a5513e;
+            text-decoration: underline wavy #ff2a00;
+        }
+
+        /* кнопки управления */
+        .buttons {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin-top: 30px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            font-family: inherit;
+            font-size: 1.3rem;
+            font-weight: bold;
+            padding: 12px 28px;
+            border: none;
+            border-radius: 50px;
+            background: #ffddb0;
+            color: #78481c;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            box-shadow: 0 5px 0 #bb8a60;
+        }
+
+        .btn:active {
+            transform: translateY(3px);
+            box-shadow: 0 2px 0 #bb8a60;
+        }
+
+        .btn-check {
+            background: #c1e3b0;
+            color: #3d641f;
+            box-shadow: 0 5px 0 #7e9f5e;
+        }
+
+        .btn-reset {
+            background: #ffcf9a;
+        }
+
+        .message {
+            text-align: center;
+            margin-top: 20px;
+            font-size: 1.2rem;
+            padding: 8px;
+            border-radius: 50px;
+            background: #fee2c0;
+            display: inline-block;
+            width: auto;
+            margin-left: auto;
+            margin-right: auto;
+            color: #8b4e25;
+        }
+
+        /* драг-эффект при перетаскивании */
+        .word.dragging {
+            opacity: 0.5;
+        }
+
+        /* дополнительно для dropzone — визуальная обратная связь */
+        .dropzone.drag-over {
+            background: #ffe1b9;
+            transition: 0.05s;
+        }
+        .words-container.drag-over {
+            background: #ffecce;
+        }
+
+        @media (max-width: 750px) {
+            .game-container {
+                padding: 20px 12px;
+            }
+            .word {
+                font-size: 1.2rem;
+                padding: 8px 14px;
+            }
+            .column-header {
+                font-size: 1.5rem;
+            }
+            h1 {
+                font-size: 1.9rem;
+            }
+        }
+
+        footer {
+            text-align: center;
+            font-size: 0.8rem;
+            margin-top: 25px;
+            color: #cca16d;
+        }
+    </style>
+</head>
+<body>
+
+<div class="game-container">
+    <h1>
+        <span>🐕‍🦺</span> Дикие и домашние животные <span>🐺</span>
+    </h1>
+    <div style="text-align: center;">
+        <div class="sub">📦 Перетащи слово в нужный домик или лес!</div>
+    </div>
+
+    <div class="columns">
+        <!-- Домашние животные -->
+        <div class="column" data-column-category="home">
+            <div class="column-header">
+                <span>🏠</span> Домашние животные <span>🐄</span>
+            </div>
+            <div class="dropzone" id="dropzone-home"></div>
+        </div>
+
+        <!-- Дикие животные -->
+        <div class="column" data-column-category="wild">
+            <div class="column-header">
+                <span>🌲</span> Дикие животные <span>🦊</span>
+            </div>
+            <div class="dropzone" id="dropzone-wild"></div>
+        </div>
+    </div>
+
+    <div class="words-pool">
+        <div class="pool-title">
+            <span>📋</span> Слова для распределения <span>✨</span>
+        </div>
+        <div class="words-container" id="words-pool-container"></div>
+    </div>
+
+    <div class="buttons">
+        <button class="btn btn-check" id="checkBtn">🐣 Проверить ответы</button>
+        <button class="btn btn-reset" id="resetBtn">🔄 Сбросить всё</button>
+    </div>
+    <div id="messageArea" class="message">🌼 Перетаскивай слова в столбики!</div>
+    <footer>🐾 подсказка: за домом — домашние, в лесу — дикие</footer>
+</div>
+
+<script>
+    // ---------- ДАННЫЕ ЖИВОТНЫХ ----------
+    const ANIMALS = [
+        { text: "корова", emoji: "🐄", category: "home" },
+        { text: "собака", emoji: "🐕", category: "home" },
+        { text: "кошка", emoji: "🐈", category: "home" },
+        { text: "курица", emoji: "🐔", category: "home" },
+        { text: "овца", emoji: "🐑", category: "home" },
+        { text: "лиса", emoji: "🦊", category: "wild" },
+        { text: "волк", emoji: "🐺", category: "wild" },
+        { text: "медведь", emoji: "🐻", category: "wild" },
+        { text: "заяц", emoji: "🐇", category: "wild" },
+        { text: "белка", emoji: "🐿️", category: "wild" }
+    ];
+
+    // Элементы DOM
+    const homeDropzone = document.getElementById('dropzone-home');
+    const wildDropzone = document.getElementById('dropzone-wild');
+    const poolContainer = document.getElementById('words-pool-container');
+    const checkBtn = document.getElementById('checkBtn');
+    const resetBtn = document.getElementById('resetBtn');
+    const messageDiv = document.getElementById('messageArea');
+
+    // Вспомогательные функции
+    function createWordElement(animalData) {
+        const { text, emoji, category } = animalData;
+        const wordDiv = document.createElement('div');
+        wordDiv.className = 'word';
+        wordDiv.setAttribute('draggable', 'true');
+        wordDiv.setAttribute('data-category', category);
+        wordDiv.setAttribute('data-text', text);
+        wordDiv.setAttribute('data-emoji', emoji);
+        // Внутреннее содержимое (эмодзи + текст)
+        wordDiv.innerHTML = `${emoji} <span style="margin-left: 6px;">${text}</span>`;
+        
+        // обработчики drag-and-drop для самого элемента
+        wordDiv.addEventListener('dragstart', handleDragStart);
+        wordDiv.addEventListener('dragend', handleDragEnd);
+        return wordDiv;
+    }
+
+    // Глобальная переменная для хранения перетаскиваемого элемента (для безопасности)
+    let draggedItem = null;
+
+    function handleDragStart(e) {
+        draggedItem = this;
+        e.dataTransfer.setData('text/plain', this.getAttribute('data-text'));
+        e.dataTransfer.effectAllowed = 'move';
+        this.classList.add('dragging');
+        // Чтобы на мобильных устройствах был отзывчивее
+        e.target.style.opacity = '0.6';
+    }
+
+    function handleDragEnd(e) {
+        if (this) {
+            this.classList.remove('dragging');
+            this.style.opacity = '';
+        }
+        draggedItem = null;
+        // Убираем временные стили со всех дропзон
+        document.querySelectorAll('.dropzone, .words-container').forEach(zone => {
+            zone.classList.remove('drag-over');
+        });
+    }
+
+    // Функция для настройки drop-зон (подсветка и drop)
+    function setupDropZones() {
+        // все зоны, куда можно бросить: dropzones столбцов и контейнер пула слов
+        const dropZones = [homeDropzone, wildDropzone, poolContainer];
+        
+        dropZones.forEach(zone => {
+            zone.addEventListener('dragover', (e) => {
+                e.preventDefault();  // обязательно для разрешения drop
+                e.dataTransfer.dropEffect = 'move';
+                if (!zone.classList.contains('drag-over')) {
+                    zone.classList.add('drag-over');
+                }
+            });
+            
+            zone.addEventListener('dragleave', (e) => {
+                zone.classList.remove('drag-over');
+            });
+            
+            zone.addEventListener('drop', (e) => {
+                e.preventDefault();
+                zone.classList.remove('drag-over');
+                if (!draggedItem) return; // если нет перетаскиваемого элемента
+                
+                const targetZone = e.currentTarget;
+                // Нельзя переместить слово в ту же зону, откуда оно уже в этой же зоне (только если родитель не совпадает)
+                // Проверяем, является ли draggedItem дочерним элементом targetZone? Если да, то ничего не делаем
+                if (draggedItem.parentNode === targetZone) {
+                    // уже здесь
+                    return;
+                }
+                
+                // Перемещаем элемент в новую зону
+                targetZone.appendChild(draggedItem);
+                // После перемещения сбросим сообщение о проверке и уберём ошибки (если были)
+                clearErrorsVisual();
+                showTemporaryMessage('✅ Слово перемещено!', 1500);
+                // Если после перемещения все слова распределены (нижний список пуст) – можно показать сообщение
+                if (poolContainer.children.length === 0) {
+                    messageDiv.innerHTML = "🎉 Ура! Все слова распределены! Нажми «Проверить ответы» 🎉";
+                } else {
+                    if(!messageDiv.innerHTML.includes("проверить")) {
+                        messageDiv.innerHTML = "🌷 Продолжай перетаскивать! Когда закончишь, проверь ответы.";
+                    }
+                }
+            });
+        });
+    }
+    
+    // Очистить визуальные ошибки (класс error)
+    function clearErrorsVisual() {
+        document.querySelectorAll('.word.error').forEach(word => {
+            word.classList.remove('error');
+        });
+    }
+    
+    // Показать временное сообщение (не заменяя главное надолго)
+    let msgTimeout;
+    function showTemporaryMessage(msg, duration = 1800) {
+        if (msgTimeout) clearTimeout(msgTimeout);
+        const originalMsg = messageDiv.innerHTML;
+        messageDiv.innerHTML = msg;
+        msgTimeout = setTimeout(() => {
+            if (messageDiv.innerHTML === msg) {
+                // если не перебито другим сообщением, возвращаем нейтральное
+                if (poolContainer.children.length === 0) {
+                    messageDiv.innerHTML = "🎉 Все слова распределены! Проверь ответы! 🎉";
+                } else {
+                    messageDiv.innerHTML = "🌼 Перетаскивай слова в столбики!";
+                }
+            }
+        }, duration);
+    }
+    
+    // Инициализация начального расположения: все слова в нижней зоне (pool)
+    function resetGame() {
+        // Очищаем обе зоны для столбцов
+        homeDropzone.innerHTML = '';
+        wildDropzone.innerHTML = '';
+        // Очищаем контейнер пула
+        poolContainer.innerHTML = '';
+        
+        // Создаём слова по порядку (можно слегка перемешать, но для удобства оставляем как в ANIMALS)
+        // Для лучшего обучения порядок не меняем — дети запомнят категории.
+        ANIMALS.forEach(animal => {
+            const wordEl = createWordElement(animal);
+            poolContainer.appendChild(wordEl);
+        });
+        
+        // Убираем все классы ошибок
+        clearErrorsVisual();
+        // Сброс сообщения
+        messageDiv.innerHTML = "🌼 Перетаскивай слова в столбики!";
+        if (msgTimeout) clearTimeout(msgTimeout);
+    }
+    
+    // Проверка ответов: каждое слово должно быть в столбце с правильной категорией
+    function checkAnswers() {
+        let allCorrect = true;
+        let notPlacedCount = 0;
+        let wrongCount = 0;
+        
+        // Очистить старые ошибки
+        clearErrorsVisual();
+        
+        // 1) Проверить слова в столбце "Домашние животные" (homeDropzone)
+        const homeWords = homeDropzone.querySelectorAll('.word');
+        homeWords.forEach(word => {
+            const category = word.getAttribute('data-category');
+            if (category !== 'home') {
+                // слово домашнего столбца но имеет категорию wild — ошибка
+                word.classList.add('error');
+                allCorrect = false;
+                wrongCount++;
+            }
+        });
+        
+        // 2) Проверить слова в столбце "Дикие животные" (wildDropzone)
+        const wildWords = wildDropzone.querySelectorAll('.word');
+        wildWords.forEach(word => {
+            const category = word.getAttribute('data-category');
+            if (category !== 'wild') {
+                word.classList.add('error');
+                allCorrect = false;
+                wrongCount++;
+            }
+        });
+        
+        // 3) Слова, оставшиеся внизу (нераспределённые)
+        const remainingWords = poolContainer.querySelectorAll('.word');
+        notPlacedCount = remainingWords.length;
+        
+        if (notPlacedCount > 0) {
+            allCorrect = false;
+            messageDiv.innerHTML = `📌 Осталось ${notPlacedCount} слов${getDeclension(notPlacedCount)} в списке! Перетащи их в столбики.`;
+            return;
+        }
+        
+        // если нет нераспределённых
+        if (allCorrect && wrongCount === 0 && notPlacedCount === 0) {
+            messageDiv.innerHTML = "🎉🌟 Отлично! Ты правильно распределил всех животных! Молодец! 🌟🎉";
+            // добавим конфетти-эффект? просто мило
+            showConfettiEffect();
+        } 
+        else if (!allCorrect && wrongCount > 0 && notPlacedCount === 0) {
+            messageDiv.innerHTML = `🧸 Ой, найдено ${wrongCount} ошибок. Животные перепутаны! Перетащи ошибочные слова в правильные столбики (они подсвечены). Попробуй снова! 🧸`;
+        } 
+        else {
+            // fallback
+            messageDiv.innerHTML = `🔍 Проверь расположение: ${wrongCount} ошибок, не все слова распределены.`;
+        }
+    }
+    
+    // маленький визуальный "конфетти" (просто радость)
+    function showConfettiEffect() {
+        // простые падающие звёздочки, чтобы порадовать детей
+        const confettiContainer = document.createElement('div');
+        confettiContainer.style.position = 'fixed';
+        confettiContainer.style.top = '0';
+        confettiContainer.style.left = '0';
+        confettiContainer.style.width = '100%';
+        confettiContainer.style.height = '100%';
+        confettiContainer.style.pointerEvents = 'none';
+        confettiContainer.style.zIndex = '999';
+        confettiContainer.style.overflow = 'hidden';
+        document.body.appendChild(confettiContainer);
+        
+        for (let i = 0; i < 60; i++) {
+            const emojiEl = document.createElement('div');
+            const emojis = ['🐶', '🐱', '🐭', '🐹', '🐰', '🦊', '🐻', '🐼', '🐨', '🐯', '🦁', '🐮', '🐷', '🐸', '🐵', '⭐', '🌟', '✨', '🎉'];
+            const randomEmoji = emojis[Math.floor(Math.random() * emojis.length)];
+            emojiEl.innerText = randomEmoji;
+            emojiEl.style.position = 'absolute';
+            emojiEl.style.fontSize = (Math.random() * 20 + 18) + 'px';
+            emojiEl.style.left = Math.random() * 100 + '%';
+            emojiEl.style.top = '-30px';
+            emojiEl.style.opacity = '0.9';
+            emojiEl.style.animation = `fall ${Math.random() * 2 + 1.5}s linear forwards`;
+            emojiEl.style.transform = `rotate(${Math.random() * 360}deg)`;
+            confettiContainer.appendChild(emojiEl);
+            
+            // удалить после анимации
+            emojiEl.addEventListener('animationend', () => {
+                emojiEl.remove();
+                if (confettiContainer.children.length === 0) confettiContainer.remove();
+            });
+        }
+        
+        // добавляем стиль анимации, если ещё нет
+        if (!document.querySelector('#confetti-style')) {
+            const style = document.createElement('style');
+            style.id = 'confetti-style';
+            style.textContent = `
+                @keyframes fall {
+                    0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+                    80% { opacity: 1; }
+                    100% { transform: translateY(100vh) rotate(360deg); opacity: 0; }
+                }
+            `;
+            document.head.appendChild(style);
+        }
+        setTimeout(() => {
+            if(confettiContainer.parentNode) confettiContainer.remove();
+        }, 3000);
+    }
+    
+    function getDeclension(num) {
+        if (num % 10 === 1 && num % 100 !== 11) return "о";
+        if ([2,3,4].includes(num % 10) && ![12,13,14].includes(num % 100)) return "а";
+        return "";
+    }
+    
+    // Для предотвращения ошибок, когда dragstart не сработал из-за неправильных атрибутов
+    // Убедимся, что все элементы .word имеют draggable и слушатели 
+    // (при reset они пересоздаются - отлично)
+    
+    // добавим слушатели для подсветки и дополнительной безопасности на body
+    function globalDragPrevent(e) {
+        if (e.target.closest('.word')) {
+            // разрешаем перетаскивание слов
+            return;
+        }
+        // для остальных элементов не нужно перетаскивание
+        e.preventDefault();
+    }
+    
+    // инициализация приложения
+    function init() {
+        resetGame();          // создаём слова в пуле
+        setupDropZones();    // настраиваем зоны броска
+        // небольшая профилактика: при перетаскивании картинок и прочего отменяем дефолт
+        window.addEventListener('dragstart', (e) => {
+            if (!e.target.closest('.word')) {
+                e.preventDefault();
+                return false;
+            }
+        });
+        // кнопки
+        checkBtn.addEventListener('click', () => {
+            checkAnswers();
+        });
+        resetBtn.addEventListener('click', () => {
+            resetGame();
+            showTemporaryMessage("🌀 Все слова вернулись в список! Можно начинать заново.", 1500);
+        });
+    }
+    
+    // Запускаем
+    init();
+</script>
+</body>
+</html>
